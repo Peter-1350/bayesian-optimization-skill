@@ -1,0 +1,40 @@
+{
+  "profile_meta": {
+    "schema_version": "3.0",
+    "name": "qd_fwhm_constrained_surrogate_acquisition",
+    "generated_from": "question_define.md",
+    "generated_at": "2026-05-21"
+  },
+  "surrogate": {
+    "require": [
+      "input_continuous",
+      "supports_inferred_noise",
+      "output_independent"
+    ],
+    "forbid": [
+      "output_structured",
+      "data_is_preference",
+      "data_has_task_column",
+      "data_has_fidelity_column"
+    ],
+    "prefer": [
+      "supports_known_noise",
+      "supports_fully_bayesian_mcmc",
+      "supports_sparse_saas"
+    ]
+  },
+  "acquisition": {
+    "require": [
+      "supports_constraints",
+      "supports_noisy_observations"
+    ],
+    "forbid": [
+      "supports_multi_objective",
+      "supports_preference"
+    ],
+    "prefer": [
+      "is_mc",
+      "supports_q_batch"
+    ]
+  }
+}

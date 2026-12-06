@@ -1,0 +1,30 @@
+{
+  "profile_meta": {
+    "schema_version": "3.0",
+    "name": "<profile_name>",
+    "generated_from": "<path_to_question_define>",
+    "generated_at": "YYYY-MM-DD"
+  },
+  "surrogate": {
+    "require": [
+      "<feature_that_must_be_1>"
+    ],
+    "forbid": [
+      "<feature_that_must_be_0>"
+    ],
+    "prefer": [
+      "<preferred_property_feature>"
+    ]
+  },
+  "acquisition": {
+    "require": [
+      "<feature_that_must_be_1>"
+    ],
+    "forbid": [
+      "<feature_that_must_be_0>"
+    ],
+    "prefer": [
+      "<preferred_property_feature>"
+    ]
+  }
+}

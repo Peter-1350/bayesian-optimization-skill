@@ -1,0 +1,108 @@
+{
+  "run_meta": {
+    "schema_version": 1,
+    "combo_id": "SingleTaskGP__qLogExpectedImprovement",
+    "generated_at": "2026-12-06",
+    "seed": 0,
+    "mode": "propose",
+    "status": "completed",
+    "error": null,
+    "wall_time_s": 5.357,
+    "config": {
+      "path": "examples\\example_run\\config.json",
+      "sha256": "b10260203cf025f0bfe3e3e72d81fe503d0fb723f9a336771ec24ba202fc191c",
+      "effective": {
+        "combo_id": "SingleTaskGP__qLogExpectedImprovement",
+        "seed": 0,
+        "data": {
+          "path": "data.csv",
+          "x_columns": [
+            "x1",
+            "x2"
+          ],
+          "y_column": "y"
+        },
+        "bounds": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            1.0
+          ]
+        ],
+        "objective": {
+          "direction": "maximize"
+        },
+        "budget": {
+          "iterations": 1,
+          "batch_size": 1
+        },
+        "model": {
+          "name": "SingleTaskGP"
+        },
+        "acquisition": {
+          "name": "qLogExpectedImprovement",
+          "kwargs": {}
+        },
+        "sampler": {
+          "num_samples": 128
+        },
+        "optimize": {
+          "num_restarts": 5,
+          "raw_samples": 64
+        }
+      }
+    },
+    "env": {
+      "python": "3.10.19",
+      "torch": "2.8.0+cpu",
+      "botorch": "0.16.1"
+    }
+  },
+  "data": {
+    "path": "data.csv",
+    "x_columns": [
+      "x1",
+      "x2"
+    ],
+    "y_column": "y",
+    "n_initial": 6
+  },
+  "objective": {
+    "direction": "maximize"
+  },
+  "initial": {
+    "n": 6,
+    "best_so_far": 0.58
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "proposals": [
+        [
+          0.48768378075131447,
+          0.5675276637128385
+        ]
+      ],
+      "observations": [
+        null
+      ],
+      "best_so_far": 0.58
+    }
+  ],
+  "final": {
+    "best_so_far": 0.58,
+    "best_x": [
+      0.55,
+      0.6
+    ],
+    "recommended": [
+      0.48768378075131447,
+      0.5675276637128385
+    ],
+    "n_observations": 6,
+    "n_proposed": 1
+  }
+}

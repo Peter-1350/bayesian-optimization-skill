@@ -1,0 +1,59 @@
+{
+  "name": "qNoisyExpectedImprovement",
+  "role": "acquisition",
+  "module": "botorch.acquisition.monte_carlo",
+  "family": "mc_acquisition",
+  "status": "seeded",
+  "priority": "high",
+  "data_requirements": {
+    "variable_types": [
+      "continuous",
+      "mixed"
+    ],
+    "objective_structure": "single_task_independent_outputs",
+    "needs_task_feature": false,
+    "needs_fidelity_feature": false,
+    "supports_missing_inputs": false,
+    "sample_regime": [
+      "small",
+      "medium",
+      "large"
+    ]
+  },
+  "supports": {
+    "known_noise": true,
+    "inferred_noise": true,
+    "batch_candidates": true,
+    "outcome_constraints": true,
+    "linear_constraints": true,
+    "mixed_optimization": true
+  },
+  "fit": {
+    "required": [],
+    "allowed": [],
+    "disallowed": []
+  },
+  "compatibility": {
+    "likelihoods": [
+      "GaussianLikelihood",
+      "FixedNoiseGaussianLikelihood"
+    ],
+    "outcome_transforms": [
+      "Standardize",
+      "None"
+    ],
+    "input_transforms": [
+      "Normalize",
+      "None"
+    ],
+    "acquisition_families": [],
+    "optimizer_families": [
+      "continuous",
+      "mixed"
+    ],
+    "sampler_families": [
+      "sobol_qmc",
+      "normal_mc"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "combo_id": "SingleTaskGP__qLogExpectedImprovement",
+  "seed": 0,
+  "data": {
+    "path": "data.csv",
+    "x_columns": [
+      "x1",
+      "x2"
+    ],
+    "y_column": "y"
+  },
+  "bounds": [
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "objective": {
+    "direction": "maximize"
+  },
+  "budget": {
+    "iterations": 1,
+    "batch_size": 1
+  },
+  "model": {
+    "name": "SingleTaskGP"
+  },
+  "acquisition": {
+    "name": "qLogExpectedImprovement",
+    "kwargs": {}
+  },
+  "sampler": {
+    "num_samples": 128
+  },
+  "optimize": {
+    "num_restarts": 5,
+    "raw_samples": 64
+  }
+}

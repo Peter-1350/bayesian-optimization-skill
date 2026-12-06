@@ -1,0 +1,789 @@
+{
+  "schema_version": "3.0",
+  "role": "acquisition",
+  "selection_scope": "policy_only",
+  "selection_note": "This matrix is used for initial policy screening only. Base/helper/objective/transform/utility/factory entries are excluded and should be resolved in a later component-binding stage.",
+  "feature_catalog": {
+    "is_analytic": {
+      "class": "property",
+      "description": "Closed-form or analytic value; cheap and needs no sampling."
+    },
+    "is_mc": {
+      "class": "property",
+      "description": "Sampling-based Monte Carlo estimate; needs a posterior sampler and more compute."
+    },
+    "supports_q_batch": {
+      "class": "property",
+      "description": "Supports batch selection with q > 1."
+    },
+    "supports_noisy_observations": {
+      "class": "property",
+      "description": "Accounts for observation noise in the acquisition value."
+    },
+    "requires_known_noise": {
+      "class": "prerequisite",
+      "description": "The formula needs the known observation noise level."
+    },
+    "supports_constraints": {
+      "class": "property",
+      "description": "Can incorporate outcome constraints."
+    },
+    "requires_constraints": {
+      "class": "prerequisite",
+      "description": "Needs explicit constraint models; only the constrained-EI variant."
+    },
+    "supports_multi_objective": {
+      "class": "property",
+      "description": "Handles multiple objectives through hypervolume."
+    },
+    "supports_preference": {
+      "class": "property",
+      "description": "Works with preference or pairwise-comparison data."
+    },
+    "supports_cost_aware": {
+      "class": "property",
+      "description": "Supports a cost model for cost-aware multi-fidelity acquisition."
+    },
+    "requires_fidelity_features": {
+      "class": "prerequisite",
+      "description": "Needs fidelity features; multi-fidelity acquisitions only."
+    },
+    "requires_sampler": {
+      "class": "prerequisite",
+      "description": "Requires a posterior sampler."
+    },
+    "requires_best_f": {
+      "class": "prerequisite",
+      "description": "Needs the best observed objective value, as in the EI / PI family."
+    },
+    "requires_baseline_points": {
+      "class": "prerequisite",
+      "description": "Needs baseline points for the noisy or integrated variants."
+    },
+    "requires_objective_or_pt": {
+      "class": "prerequisite",
+      "description": "Reserved for an explicit objective model or probability transform. No function in the current matrix satisfies it, so listing it in require always yields zero candidates."
+    },
+    "requires_ref_point": {
+      "class": "prerequisite",
+      "description": "Needs a reference point for hypervolume computation."
+    }
+  },
+  "functions_count": 34,
+  "functions": [
+    {
+      "name": "ExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "LogExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "NoisyExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 1,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "LogNoisyExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 1,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "ConstrainedExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 1,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "ProbabilityOfImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qAnalyticProbabilityOfImprovement",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "UpperConfidenceBound",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "PosteriorMean",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "PosteriorStandardDeviation",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qLogExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qNoisyExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qLogNoisyExpectedImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qProbabilityOfImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 1,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qUpperConfidenceBound",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qLowerConfidenceBound",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qPosteriorStandardDeviation",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qSimpleRegret",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qKnowledgeGradient",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qMultiFidelityKnowledgeGradient",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 1,
+        "requires_fidelity_features": 1,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qMaxValueEntropy",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qLowerBoundMaxValueEntropy",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qMultiFidelityMaxValueEntropy",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 1,
+        "requires_fidelity_features": 1,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qMultiFidelityLowerBoundMaxValueEntropy",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 1,
+        "requires_fidelity_features": 1,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qMultiStepLookahead",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qNegIntegratedPosteriorVariance",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 0,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qExpectedUtilityOfBestOption",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 1,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "AnalyticExpectedUtilityOfBestOption",
+      "feature_vector": {
+        "is_analytic": 1,
+        "is_mc": 0,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 1,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qBayesianActiveLearningByDisagreement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "PairwiseBayesianActiveLearningByDisagreement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 0,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 1,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 0,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "PairwiseMCPosteriorVariance",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 0,
+        "requires_constraints": 0,
+        "supports_multi_objective": 0,
+        "supports_preference": 1,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 0
+      }
+    },
+    {
+      "name": "qExpectedHypervolumeImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 0,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 1,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 0,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 1
+      }
+    },
+    {
+      "name": "qNoisyExpectedHypervolumeImprovement",
+      "feature_vector": {
+        "is_analytic": 0,
+        "is_mc": 1,
+        "supports_q_batch": 1,
+        "supports_noisy_observations": 1,
+        "requires_known_noise": 0,
+        "supports_constraints": 1,
+        "requires_constraints": 0,
+        "supports_multi_objective": 1,
+        "supports_preference": 0,
+        "supports_cost_aware": 0,
+        "requires_fidelity_features": 0,
+        "requires_sampler": 1,
+        "requires_best_f": 0,
+        "requires_baseline_points": 1,
+        "requires_objective_or_pt": 0,
+        "requires_ref_point": 1
+      }
+    }
+  ]
+}
