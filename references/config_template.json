@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "run": {
+    "combo_id": "<surrogate_name>__<acquisition_name>",
+    "mode": "propose",
+    "seed": 0,
+    "seed_policy": "single",
+    "derived_from": {
+      "candidate": "candidate.json",
+      "candidate_sha256": null,
+      "surrogate": "<matrix surrogate name>",
+      "acquisition": "<matrix acquisition name>"
+    },
+    "environment": {
+      "python": "<x.y.z or null>",
+      "torch": "<version or null>",
+      "botorch": "<version or null>"
+    }
+  },
+  "data": {
+    "path": "data.csv",
+    "format": "csv",
+    "x_columns": [
+      "<x1>"
+    ],
+    "x_types": {
+      "<x1>": "continuous"
+    },
+    "categorical_values": null,
+    "y_columns": [
+      "<y>"
+    ],
+    "y_direction": [
+      "maximize"
+    ],
+    "constraint_columns": [],
+    "constraint_sense": [],
+    "constraint_bounds": [],
+    "noise": {
+      "mode": "inferred",
+      "column": null,
+      "value": null
+    },
+    "fidelity_column": null,
+    "task_column": null,
+    "n_initial": 1
+  },
+  "bounds": [
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "normalize": {
+    "inputs": false,
+    "outcomes": false
+  },
+  "objective": {
+    "ref_point": null,
+    "target": null
+  },
+  "budget": {
+    "iterations": 1,
+    "batch_size": 1,
+    "max_evaluations": null,
+    "stop_on_target": true,
+    "max_wall_time_s": null
+  },
+  "model": {
+    "name": "<matrix surrogate name>",
+    "kernel": null,
+    "likelihood": null,
+    "fit": {
+      "method": "mll",
+      "num_restarts": 1,
+      "max_iter": 50
+    }
+  },
+  "acquisition": {
+    "name": "<matrix acquisition name>",
+    "kwargs": {},
+    "prerequisites": {
+      "sampler": true,
+      "best_f": "<observed_best|explicit|null>",
+      "baseline": "<all_observed|pruned|null>",
+      "ref_point": null,
+      "constraint_models": null,
+      "fidelity_target": null
+    }
+  },
+  "sampler": {
+    "name": "SobolQMCNormalSampler",
+    "num_samples": 128
+  },
+  "optimizer": {
+    "method": "lbfgs",
+    "num_restarts": 5,
+    "raw_samples": 64,
+    "options": {
+      "maxiter": 200
+    },
+    "timeout_s": null
+  },
+  "execution": {
+    "evaluator": null,
+    "failure_policy": "stop",
+    "output_dir": null
+  },
+  "reporting": {
+    "suite_id": null,
+    "metrics": [
+      "best_so_far"
+    ],
+    "oracle": null
+  }
+}

@@ -73,6 +73,10 @@ Produced by `scripts/match_components.py`:
 
 ## `config.json` and `results.json`
 
-Defined and enforced by `references/run_contract.md`,
-`scripts/run_bo.py`, and `scripts/validate_results.py`. One combo, one config,
-one result file; the runner is fixed so results stay comparable.
+Shapes are `references/config_template.json` (schema 2) and
+`references/results_template.json` (schema 2). Parameter meanings and which of
+the three sources (`problem fact`, `combo decision`, `run policy`) each field
+belongs to are in `references/bo_parameters.md`. Execution rules for the fixed
+runner and for generated scripts are in `references/run_contract.md`. One combo,
+one config, one result file; `scripts/validate_config.py` and
+`scripts/validate_results.py` enforce both shapes.

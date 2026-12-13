@@ -28,6 +28,19 @@ deterministic role results from the same Profile and matrices using the matcher'
 shared function. This catches stale, edited, incomplete, misranked, mismatched,
 and moved-project Candidates.
 
+## Config
+
+Run:
+
+```text
+python scripts/validate_config.py --config "<project>/runs/<combo_id>/config.json"
+python scripts/run_bo.py --config "<project>/runs/<combo_id>/config.json" --dry-run
+```
+
+The first is schema-only and needs no torch. The second also proves the runner can
+honour every field. A config that fails either check is a stop condition, and a
+field is never deleted just to pass validation.
+
 ## Run output
 
 Run:
@@ -48,7 +61,10 @@ observations, `best_so_far` recomputed from the recorded trajectory,
   evidence; a hard filter without evidence is a defect even when it validates.
 - Candidate's echoed buckets agree with the Profile.
 - A combo's `config.json` names a model and acquisition that appear in the
-  Candidate, and the run's `prerequisites` were actually supplied.
+  Candidate, records the Candidate hash, and supplies every prerequisite the match
+  reported.
+- Combos presented as comparable share `data`, `bounds`, `normalize`, `objective`,
+  `budget`, and `seed`.
 - Candidate and result files were generated inside the target project directory.
 - Original source files still exist and are unchanged; copied source hashes can
   be compared where initialization state records them.

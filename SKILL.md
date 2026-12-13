@@ -27,7 +27,8 @@ initialization as a request to create or change files.
 | Knowledge Retrieval | `knowledge/index.md`; then the nearest nested `index.md` and relevant component cards |
 | Problem Analysis | `workflows/problem_analysis.md`, `references/question_define_template.md`, `references/profile_template.json` |
 | Component Selection | `workflows/component_selection.md`, `knowledge/matching_rules.md`, matrices, and `scripts/` |
-| Combo Run | `workflows/combo_run.md`, `references/run_contract.md`, then `scripts/run_bo.py` and `scripts/validate_results.py` |
+| Combo Config | `workflows/combo_config.md`, `references/config_template.json`, `references/bo_parameters.md` |
+| Combo Run | `workflows/combo_run.md`, `references/run_contract.md`, `references/results_template.json`, then `scripts/run_bo.py` or a generated script, plus `scripts/validate_results.py` |
 | Project Initialization | `workflows/project_initialization.md`, then problem analysis, component selection, and output validation workflows |
 | Project Update | `workflows/project_update.md`, plus the workflows for the requested artifact |
 
@@ -70,6 +71,7 @@ before preparing a Profile.
 - Initialization: `workflows/project_initialization.md`
 - Problem formulation: `workflows/problem_analysis.md`
 - Deterministic matching: `workflows/component_selection.md`
+- Combo configuration: `workflows/combo_config.md`
 - Combo execution: `workflows/combo_run.md`
 - Artifact checks: `workflows/output_validation.md`
 - Existing project changes: `workflows/project_update.md`
@@ -94,14 +96,14 @@ reading `.xlsx` source materials with Python requires `openpyxl`.
    `python scripts/match_components.py --profile <project>/profile.json --output <project>/candidate.json`
 4. Validate the Candidate against that Profile and those matrices:
    `python scripts/validate_candidate.py --candidate <project>/candidate.json --profile <project>/profile.json`
-5. Validate a run config without importing torch:
-   `python scripts/run_bo.py --config <project>/config.json --dry-run`
-6. Run one combo:
-   `python scripts/run_bo.py --config <project>/config.json --mode propose`
-   (add `--mode optimize --evaluator <file.py:function>` only when a black-box
-   evaluator is authorized; the evaluator is for offline replay and benchmarks)
-7. Validate the recorded result:
-   `python scripts/validate_results.py --results <project>/results.json`
+5. Validate a run config (schema only, no torch):
+   `python scripts/validate_config.py --config <project>/runs/<combo_id>/config.json`
+6. Check the runner can honour that config:
+   `python scripts/run_bo.py --config <project>/runs/<combo_id>/config.json --dry-run`
+7. Run one combo (mode comes from `run.mode` in the config):
+   `python scripts/run_bo.py --config <project>/runs/<combo_id>/config.json`
+8. Validate the recorded result:
+   `python scripts/validate_results.py --results <project>/runs/<combo_id>/results.json`
 
 Use shell-appropriate quoting for paths with spaces. The matcher refuses a
 Profile that fails validation and exits non-zero. Do not claim a script
@@ -117,9 +119,12 @@ Candidate, or result files.
 - `candidate.json`: deterministic screening output plus each match's
   `prerequisites` and score `tie_group`. Its structure is defined by
   `scripts/match_components.py` and documented in `references/output_format.md`.
-- `config.json` and `results.json`: one file per combo run; shape and guarantees
-  are defined in `references/run_contract.md` and enforced by
-  `scripts/validate_results.py`.
+- `runs/<combo_id>/config.json`: one file per combo, filled from
+  `references/config_template.json`; every parameter's source is listed in
+  `references/bo_parameters.md`. Combos must not share a config file.
+- `runs/<combo_id>/results.json`: one file per combo, filled from
+  `references/results_template.json`; written by the runner or by the generated
+  script, never hand-edited, and enforced by `scripts/validate_results.py`.
 
 Do not treat examples as authoritative schemas when they conflict with the
 current templates, matrices, or scripts.
@@ -133,9 +138,9 @@ current templates, matrices, or scripts.
 - Component selection: matcher ran successfully and the Candidate passed
   validation; explain that results are policy screening, not an executable BO
   pipeline.
-- Combo run: the config passed `--dry-run`, the run recorded a `results.json`
-  with a true status, and `validate_results.py` exited zero; state whether the
-  run was `propose` or `optimize` and which evaluator supplied observations.
+- Combo run: the config passed both validators, the run recorded a `results.json`
+  with a true status, and `validate_results.py` exited zero; state the mode, the
+  execution kind (`runner` or `script`), and which evaluator supplied observations.
 - Initialization: requested project folders and artifacts exist, sources were
   copied without alteration, scripts passed, and any unresolved input or
   failure is reported accurately.

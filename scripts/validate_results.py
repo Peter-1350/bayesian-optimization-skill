@@ -1,4 +1,4 @@
-"""Validate a runner results.json against the run contract (schema 1)."""
+"""Validate a runner result against `references/results_template.json` (schema 2)."""
 
 from __future__ import annotations
 
@@ -11,14 +11,15 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .run_bo import validate_config
+    from .validate_config import validate_config
 except ImportError:
-    from run_bo import validate_config
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from validate_config import validate_config
 
-SCHEMA = 1
+SCHEMA = 2
 MODES = {"propose", "optimize"}
 STATUSES = {"completed", "failed"}
-DIRECTIONS = {"maximize", "minimize"}
+EXECUTION_KINDS = {"runner", "script"}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -34,34 +35,41 @@ def _is_point(value: Any, dimension: int) -> bool:
     )
 
 
-def validate_results(results: Any) -> list[str]:
-    errors: list[str] = []
-    if not isinstance(results, dict):
-        return ["results root must be a JSON object"]
-
-    expected = {"run_meta", "data", "objective", "initial", "iterations", "final"}
-    missing = expected - set(results)
-    extra = set(results) - expected
-    if missing:
-        errors.append(f"results is missing: {', '.join(sorted(missing))}")
-    if extra:
-        errors.append(f"results has unexpected keys: {', '.join(sorted(extra))}")
-
-    meta = results.get("run_meta")
+def _check_meta(meta: Any, errors: list[str]) -> dict:
     if not isinstance(meta, dict):
-        return errors + ["run_meta must be a JSON object"]
+        errors.append("run_meta must be a JSON object")
+        return {}
+    expected = {
+        "schema_version",
+        "combo_id",
+        "generated_at",
+        "mode",
+        "status",
+        "error",
+        "wall_time_s",
+        "seed",
+        "config",
+        "env",
+        "execution",
+    }
+    missing = expected - set(meta)
+    extra = set(meta) - expected
+    if missing:
+        errors.append(f"run_meta is missing: {', '.join(sorted(missing))}")
+    if extra:
+        errors.append(f"run_meta has unexpected keys: {', '.join(sorted(extra))}")
     if meta.get("schema_version") != SCHEMA:
         errors.append(f"run_meta.schema_version must be {SCHEMA}")
     if not isinstance(meta.get("combo_id"), str) or not meta.get("combo_id", "").strip():
         errors.append("run_meta.combo_id must be a non-empty string")
-    if not isinstance(meta.get("seed"), int) or isinstance(meta.get("seed"), bool):
-        errors.append("run_meta.seed must be an integer")
     if meta.get("mode") not in MODES:
         errors.append(f"run_meta.mode must be one of {sorted(MODES)}")
     if meta.get("status") not in STATUSES:
         errors.append(f"run_meta.status must be one of {sorted(STATUSES)}")
     if not _is_number(meta.get("wall_time_s")) or meta.get("wall_time_s", -1) < 0:
         errors.append("run_meta.wall_time_s must be a non-negative number")
+    if not isinstance(meta.get("seed"), int) or isinstance(meta.get("seed"), bool):
+        errors.append("run_meta.seed must be an integer")
     generated_at = meta.get("generated_at")
     if not isinstance(generated_at, str):
         errors.append("run_meta.generated_at must be a YYYY-MM-DD string")
@@ -88,12 +96,36 @@ def validate_results(results: Any) -> list[str]:
             for error in validate_config(effective):
                 errors.append(f"run_meta.config.effective is invalid: {error}")
             for field, source in (("combo_id", meta.get("combo_id")), ("seed", meta.get("seed"))):
-                if effective.get(field) != source:
-                    errors.append(f"run_meta.config.effective.{field} disagrees with run_meta.{field}")
+                if effective.get("run", {}).get(field) != source:
+                    errors.append(
+                        f"run_meta.config.effective.run.{field} disagrees with run_meta.{field}"
+                    )
+            if effective.get("run", {}).get("mode") != meta.get("mode"):
+                errors.append("run_meta.config.effective.run.mode disagrees with run_meta.mode")
 
     env = meta.get("env")
-    if not isinstance(env, dict) or not isinstance(env.get("python"), str):
-        errors.append("run_meta.env must hold at least a python version string")
+    if not isinstance(env, dict) or set(env) != {"python", "torch", "botorch"}:
+        errors.append("run_meta.env must hold exactly python, torch, and botorch")
+    elif not isinstance(env.get("python"), str):
+        errors.append("run_meta.env.python must be a version string")
+
+    execution = meta.get("execution")
+    if not isinstance(execution, dict) or set(execution) != {
+        "kind",
+        "entrypoint",
+        "script_sha256",
+    }:
+        errors.append("run_meta.execution must hold exactly kind, entrypoint, script_sha256")
+    else:
+        if execution.get("kind") not in EXECUTION_KINDS:
+            errors.append(f"run_meta.execution.kind must be one of {sorted(EXECUTION_KINDS)}")
+        if not isinstance(execution.get("entrypoint"), str) or not execution.get("entrypoint", "").strip():
+            errors.append("run_meta.execution.entrypoint must be a non-empty string")
+        digest = execution.get("script_sha256")
+        if not isinstance(digest, str) or not SHA256.match(digest):
+            errors.append(
+                "run_meta.execution.script_sha256 must hash the code that produced the run"
+            )
 
     error_text = meta.get("error")
     if meta.get("status") == "failed":
@@ -101,34 +133,51 @@ def validate_results(results: Any) -> list[str]:
             errors.append("a failed run must record run_meta.error")
     elif error_text is not None:
         errors.append("run_meta.error must be null unless status is failed")
+    return meta
 
-    objective = results.get("objective")
-    if not isinstance(objective, dict) or objective.get("direction") not in DIRECTIONS:
-        return errors + [f"objective.direction must be one of {sorted(DIRECTIONS)}"]
-    maximise = objective["direction"] == "maximize"
+
+def validate_results(results: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(results, dict):
+        return ["results root must be a JSON object"]
+    expected = {"run_meta", "data", "initial", "iterations", "final", "metrics"}
+    missing = expected - set(results)
+    extra = set(results) - expected
+    if missing:
+        errors.append(f"results is missing: {', '.join(sorted(missing))}")
+    if extra:
+        errors.append(f"results has unexpected keys: {', '.join(sorted(extra))}")
+
+    meta = _check_meta(results.get("run_meta"), errors)
+    failed = meta.get("status") == "failed"
+    effective = (
+        meta.get("config", {}).get("effective")
+        if isinstance(meta.get("config"), dict)
+        else None
+    )
+    effective_data = effective.get("data", {}) if isinstance(effective, dict) else {}
+    dimension = (
+        len(effective_data.get("x_columns", []))
+        if isinstance(effective_data.get("x_columns"), list)
+        else None
+    )
 
     data = results.get("data")
-    dimension = None
-    initial_n = None
-    if not isinstance(data, dict):
-        errors.append("data must be a JSON object")
+    if not isinstance(data, dict) or set(data) != {"path", "n_initial", "x_columns", "y_columns"}:
+        errors.append("data must hold exactly path, n_initial, x_columns, y_columns")
     else:
-        x_columns = data.get("x_columns")
-        if not isinstance(x_columns, list) or not x_columns:
-            errors.append("data.x_columns must be a non-empty array")
-        else:
-            dimension = len(x_columns)
-        for field in ("path", "y_column"):
-            if not isinstance(data.get(field), str) or not data.get(field, "").strip():
-                errors.append(f"data.{field} must be a non-empty string")
+        for field in ("path", "n_initial", "x_columns", "y_columns"):
+            if data.get(field) != effective_data.get(field):
+                errors.append(f"data.{field} disagrees with run_meta.config.effective.data.{field}")
 
-    failed = meta.get("status") == "failed"
     initial = results.get("initial")
     if initial is None and failed:
         initial = {}
     elif not isinstance(initial, dict):
         errors.append("initial must be a JSON object")
-    elif initial:
+        initial = {}
+    initial_n = None
+    if initial:
         if not isinstance(initial.get("n"), int) or initial.get("n", 0) < 1:
             errors.append("initial.n must be a positive integer")
         else:
@@ -137,18 +186,30 @@ def validate_results(results: Any) -> list[str]:
             errors.append("initial.best_so_far must be a number")
 
     iterations = results.get("iterations")
-    running_best = initial.get("best_so_far") if isinstance(initial, dict) else None
-    observations = 0
-    proposals = 0
     if not isinstance(iterations, list):
         errors.append("iterations must be an array")
         iterations = []
+    running_best = initial.get("best_so_far")
+    maximise = True
+    if isinstance(effective_data, dict):
+        directions = effective_data.get("y_direction")
+        if isinstance(directions, list) and directions:
+            maximise = directions[0] == "maximize"
+    observations = 0
+    proposals = 0
     for index, item in enumerate(iterations, start=1):
         if not isinstance(item, dict):
             errors.append(f"iterations[{index - 1}] must be a JSON object")
             continue
+        if set(item) != {"iteration", "proposals", "observations", "best_so_far", "wall_time_s"}:
+            errors.append(
+                f"iterations[{index - 1}] must hold exactly iteration, proposals, "
+                "observations, best_so_far, wall_time_s"
+            )
         if item.get("iteration") != index:
             errors.append(f"iterations[{index - 1}].iteration must be {index}")
+        if not _is_number(item.get("wall_time_s")) or item.get("wall_time_s", -1) < 0:
+            errors.append(f"iterations[{index - 1}].wall_time_s must be a non-negative number")
         batch = item.get("proposals")
         values = item.get("observations")
         if not isinstance(batch, list) or not batch:
@@ -172,9 +233,7 @@ def validate_results(results: Any) -> list[str]:
                 continue
             observations += 1
             if running_best is not None:
-                running_best = (
-                    max(running_best, value) if maximise else min(running_best, value)
-                )
+                running_best = max(running_best, value) if maximise else min(running_best, value)
         if not _is_number(item.get("best_so_far")):
             errors.append(f"iterations[{index - 1}].best_so_far must be a number")
         elif running_best is not None and abs(item["best_so_far"] - running_best) > 1e-9:
@@ -195,21 +254,80 @@ def validate_results(results: Any) -> list[str]:
         final = {}
     elif not isinstance(final, dict):
         errors.append("final must be a JSON object")
-    elif final:
+        final = {}
+    if final:
+        expected_final = {
+            "best_so_far",
+            "best_iteration",
+            "best_x",
+            "recommended",
+            "n_observations",
+            "n_proposed",
+            "stopped_reason",
+        }
+        if set(final) != expected_final:
+            errors.append(f"final must hold exactly {', '.join(sorted(expected_final))}")
         if not _is_number(final.get("best_so_far")):
             errors.append("final.best_so_far must be a number")
         elif running_best is not None and abs(final["best_so_far"] - running_best) > 1e-9:
             errors.append("final.best_so_far does not match the observed trajectory")
+        if not isinstance(final.get("best_iteration"), int) or isinstance(
+            final.get("best_iteration"), bool
+        ):
+            errors.append("final.best_iteration must be an integer")
         if final.get("n_observations") != (initial_n or 0) + observations:
             errors.append("final.n_observations must equal the initial rows plus evaluated points")
         if final.get("n_proposed") != proposals:
             errors.append("final.n_proposed must equal the number of proposed points")
+        if not (final.get("stopped_reason") is None or isinstance(final.get("stopped_reason"), str)):
+            errors.append("final.stopped_reason must be null or a string")
         for field in ("recommended", "best_x"):
             value = final.get(field)
             if value is None:
                 continue
             if dimension is not None and not _is_point(value, dimension):
                 errors.append(f"final.{field} must be a {dimension}-d point or null")
+
+    metrics = results.get("metrics")
+    if metrics is None and failed:
+        metrics = {}
+    elif not isinstance(metrics, dict):
+        errors.append("metrics must be a JSON object")
+        metrics = {}
+    if metrics:
+        expected_metrics = {
+            "best_so_far",
+            "best_iteration",
+            "evaluations",
+            "target",
+            "target_reached",
+            "time_to_target",
+        }
+        if set(metrics) != expected_metrics:
+            errors.append(f"metrics must hold exactly {', '.join(sorted(expected_metrics))}")
+        else:
+            if _is_number(metrics.get("best_so_far")) and _is_number(final.get("best_so_far")):
+                if abs(metrics["best_so_far"] - final["best_so_far"]) > 1e-9:
+                    errors.append("metrics.best_so_far must equal final.best_so_far")
+            if metrics.get("evaluations") != observations:
+                errors.append("metrics.evaluations must equal the number of evaluated points")
+            if metrics.get("best_iteration") != final.get("best_iteration"):
+                errors.append("metrics.best_iteration must equal final.best_iteration")
+            target = metrics.get("target")
+            reached = metrics.get("target_reached")
+            if target is None:
+                if reached is not None or metrics.get("time_to_target") is not None:
+                    errors.append("metrics.target_reached and time_to_target must be null without a target")
+            elif reached is not None and _is_number(final.get("best_so_far")):
+                expected_reached = (
+                    final["best_so_far"] >= target if maximise else final["best_so_far"] <= target
+                )
+                if reached != expected_reached:
+                    errors.append("metrics.target_reached disagrees with final.best_so_far")
+                if reached and metrics.get("time_to_target") is None:
+                    errors.append("a reached target must record metrics.time_to_target")
+                if not reached and metrics.get("time_to_target") is not None:
+                    errors.append("an unreached target must not record metrics.time_to_target")
     return errors
 
 

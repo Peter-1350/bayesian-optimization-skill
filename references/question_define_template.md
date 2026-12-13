@@ -70,4 +70,7 @@ Use this template to formalize a new optimization problem from raw mechanism/con
 - Task-identity column for joint modelling (if any):
 - Preference or pairwise-comparison data (if any):
 - Structural output grid/tensor (if any):
+- Exact CSV column names: decision variables `x_columns`, response `y_columns`,
+  noise column (if known), constraint columns (if any)
+- Target value that counts as success, or `none`
 - Evidence gaps that block a hard `require`/`forbid` decision:

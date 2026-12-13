@@ -1,26 +1,64 @@
 {
   "run_meta": {
-    "schema_version": 1,
+    "schema_version": 2,
     "combo_id": "SingleTaskGP__qLogExpectedImprovement",
-    "generated_at": "2026-12-06",
-    "seed": 0,
+    "generated_at": "2026-12-12",
     "mode": "propose",
     "status": "completed",
     "error": null,
-    "wall_time_s": 5.357,
+    "wall_time_s": 0.729,
+    "seed": 0,
     "config": {
       "path": "examples\\example_run\\config.json",
-      "sha256": "b10260203cf025f0bfe3e3e72d81fe503d0fb723f9a336771ec24ba202fc191c",
+      "sha256": "b656abba7f7c93ac69ba19e04166fb74d60b90efca3ea9d8db8f7a050d1a2f0d",
       "effective": {
-        "combo_id": "SingleTaskGP__qLogExpectedImprovement",
-        "seed": 0,
+        "schema_version": 2,
+        "run": {
+          "combo_id": "SingleTaskGP__qLogExpectedImprovement",
+          "mode": "propose",
+          "seed": 0,
+          "seed_policy": "single",
+          "derived_from": {
+            "candidate": "../example_project/candidate.json",
+            "candidate_sha256": null,
+            "surrogate": "SingleTaskGP",
+            "acquisition": "qLogExpectedImprovement"
+          },
+          "environment": {
+            "python": "3.10.19",
+            "torch": "2.8.0+cpu",
+            "botorch": "0.16.1"
+          }
+        },
         "data": {
           "path": "data.csv",
+          "format": "csv",
           "x_columns": [
             "x1",
             "x2"
           ],
-          "y_column": "y"
+          "x_types": {
+            "x1": "continuous",
+            "x2": "continuous"
+          },
+          "categorical_values": null,
+          "y_columns": [
+            "y"
+          ],
+          "y_direction": [
+            "maximize"
+          ],
+          "constraint_columns": [],
+          "constraint_sense": [],
+          "constraint_bounds": [],
+          "noise": {
+            "mode": "inferred",
+            "column": null,
+            "value": null
+          },
+          "fidelity_column": null,
+          "task_column": null,
+          "n_initial": 6
         },
         "bounds": [
           [
@@ -32,26 +70,67 @@
             1.0
           ]
         ],
+        "normalize": {
+          "inputs": false,
+          "outcomes": false
+        },
         "objective": {
-          "direction": "maximize"
+          "ref_point": null,
+          "target": null
         },
         "budget": {
           "iterations": 1,
-          "batch_size": 1
+          "batch_size": 1,
+          "max_evaluations": null,
+          "stop_on_target": true,
+          "max_wall_time_s": null
         },
         "model": {
-          "name": "SingleTaskGP"
+          "name": "SingleTaskGP",
+          "kernel": null,
+          "likelihood": null,
+          "fit": {
+            "method": "mll",
+            "num_restarts": 1,
+            "max_iter": 50
+          }
         },
         "acquisition": {
           "name": "qLogExpectedImprovement",
-          "kwargs": {}
+          "kwargs": {},
+          "prerequisites": {
+            "sampler": true,
+            "best_f": "observed_best",
+            "baseline": null,
+            "ref_point": null,
+            "constraint_models": null,
+            "fidelity_target": null
+          }
         },
         "sampler": {
+          "name": "SobolQMCNormalSampler",
           "num_samples": 128
         },
-        "optimize": {
+        "optimizer": {
+          "method": "lbfgs",
           "num_restarts": 5,
-          "raw_samples": 64
+          "raw_samples": 64,
+          "options": {
+            "maxiter": 200
+          },
+          "timeout_s": null
+        },
+        "execution": {
+          "evaluator": null,
+          "failure_policy": "stop",
+          "output_dir": null
+        },
+        "reporting": {
+          "suite_id": "example",
+          "metrics": [
+            "best_so_far"
+          ],
+          "oracle": null
         }
       }
     },
@@ -59,19 +138,23 @@
       "python": "3.10.19",
       "torch": "2.8.0+cpu",
       "botorch": "0.16.1"
+    },
+    "execution": {
+      "kind": "runner",
+      "entrypoint": "scripts/run_bo.py",
+      "script_sha256": "72356cc2d319d2e2f5da6708d08e66d8cedcf7548f8941fd388b15d7bf39176a"
     }
   },
   "data": {
     "path": "data.csv",
+    "n_initial": 6,
     "x_columns": [
       "x1",
       "x2"
     ],
-    "y_column": "y",
-    "n_initial": 6
-  },
-  "objective": {
-    "direction": "maximize"
+    "y_columns": [
+      "y"
+    ]
   },
   "initial": {
     "n": 6,
@@ -89,11 +172,13 @@
       "observations": [
         null
       ],
-      "best_so_far": 0.58
+      "best_so_far": 0.58,
+      "wall_time_s": 0.728
     }
   ],
   "final": {
     "best_so_far": 0.58,
+    "best_iteration": 0,
     "best_x": [
       0.55,
       0.6
@@ -103,6 +188,15 @@
       0.5675276637128385
     ],
     "n_observations": 6,
-    "n_proposed": 1
+    "n_proposed": 1,
+    "stopped_reason": null
+  },
+  "metrics": {
+    "best_so_far": 0.58,
+    "best_iteration": 0,
+    "evaluations": 0,
+    "target": null,
+    "target_reached": null,
+    "time_to_target": null
   }
 }

@@ -1,0 +1,79 @@
+{
+  "run_meta": {
+    "schema_version": 2,
+    "combo_id": "<config run.combo_id>",
+    "generated_at": "YYYY-MM-DD",
+    "mode": "propose",
+    "status": "completed",
+    "error": null,
+    "wall_time_s": 0.0,
+    "seed": 0,
+    "config": {
+      "path": "<path to config.json>",
+      "sha256": "<64 hex>",
+      "effective": {
+        "...": "the validated config with runner defaults resolved"
+      }
+    },
+    "env": {
+      "python": "<x.y.z>",
+      "torch": "<version or null>",
+      "botorch": "<version or null>"
+    },
+    "execution": {
+      "kind": "runner",
+      "entrypoint": "scripts/run_bo.py",
+      "script_sha256": "<64 hex sha256 of the code that ran>"
+    }
+  },
+  "data": {
+    "path": "<data path from config>",
+    "n_initial": 1,
+    "x_columns": [
+      "<x1>"
+    ],
+    "y_columns": [
+      "<y>"
+    ]
+  },
+  "initial": {
+    "n": 1,
+    "best_so_far": 0.0
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "proposals": [
+        [
+          0.0
+        ]
+      ],
+      "observations": [
+        null
+      ],
+      "best_so_far": 0.0,
+      "wall_time_s": 0.0
+    }
+  ],
+  "final": {
+    "best_so_far": 0.0,
+    "best_iteration": 0,
+    "best_x": [
+      0.0
+    ],
+    "recommended": [
+      0.0
+    ],
+    "n_observations": 1,
+    "n_proposed": 1,
+    "stopped_reason": null
+  },
+  "metrics": {
+    "best_so_far": 0.0,
+    "best_iteration": 0,
+    "evaluations": 0,
+    "target": null,
+    "target_reached": null,
+    "time_to_target": null
+  }
+}

@@ -46,6 +46,10 @@ or read in place; no source file was moved, deleted, renamed, or edited.
   `requires_fidelity_feature` → `data_has_fidelity_column`,
   `requires_preference_data` → `data_is_preference`. Profiles written before this
   change do not validate and must be regenerated.
+- Schema 2 (2026-12-03) split the run contract into
+  `references/config_template.json`, `references/results_template.json`, and
+  `references/bo_parameters.md`, with `scripts/validate_config.py` as the
+  standalone schema check.
 - `scripts/run_bo.py` and `scripts/validate_results.py` were added for the
   config-driven runner. With torch 2.8.0+cpu and botorch 0.16.1 installed, one
   `propose` run and one 2-round `optimize` run against `examples/example_run/`
